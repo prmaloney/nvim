@@ -6,7 +6,6 @@ return {
         local cwd = vim.uv.cwd()
         local basename = vim.fs.basename(cwd)
 
-
         _99.setup({
             logger = {
                 level = _99.DEBUG,
@@ -16,6 +15,9 @@ return {
 
             provider = require('99.providers').ClaudeCodeProvider,
             model = "claude-haiku-4-5",
+
+            -- must be inside CWD for provider sandbox permissions
+            tmp_dir = "./.99tmp",
 
             completion = {
                 custom_rules = {
@@ -30,27 +32,26 @@ return {
             },
         })
 
-        vim.keymap.set("n", "<leader>off", function()
-            _99.fill_in_function()
-        end)
-        vim.keymap.set("n", "<leader>ofp", function()
-            _99.fill_in_function_prompt()
-        end)
-        vim.keymap.set("n", "<leader>ofd", function()
-            _99.fill_in_function({
-                additional_rules = {
-                    _99:rule_from_path("~/.behaviors/debug.md"),
-                },
-            })
-        end)
         vim.keymap.set("n", "<leader>os", function()
             _99.search()
+        end)
+        vim.keymap.set("n", "<leader>oo", function()
+            _99.open()
+        end)
+        vim.keymap.set("n", "<leader>ovi", function()
+            _99.vibe()
         end)
         vim.keymap.set("v", "<leader>ov", function()
             _99.visual()
         end)
-        vim.keymap.set("v", "<leader>op", function()
-            _99.visual_prompt()
+        vim.keymap.set("n", "<leader>ol", function()
+            _99.view_logs()
+        end)
+        vim.keymap.set("n", "<leader>oi", function()
+            _99.info()
+        end)
+        vim.keymap.set("n", "<leader>ox", function()
+            _99.stop_all_requests()
         end)
     end,
 }
