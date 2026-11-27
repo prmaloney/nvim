@@ -68,8 +68,12 @@ local servers = {
             ".",
             "./node_modules",
         },
-        root_dir = function(fname)
-            return vim.fs.root(fname, { 'angular.json', 'project.json', 'nx.json', 'package.json', '.git' })
+        root_dir = function(bufnr, on_dir)
+            local fname = vim.api.nvim_buf_get_name(bufnr)
+            local root = vim.fs.root(fname, { 'angular.json', 'project.json', 'nx.json', 'package.json', '.git' })
+            if root then
+                on_dir(root)
+            end
         end,
         get_language_id = function(_bufnr, filetype)
             if filetype == 'htmlangular' then
@@ -79,9 +83,30 @@ local servers = {
         end,
         settings = {},
     },
+    svelte = {
+        cmd = { "svelteserver", "--stdio" },
+        filetypes = { "svelte" },
+        root_markers = { "package.json", ".git" },
+    },
+    rust_analyzer = {
+        cmd = { "rust-analyzer" },
+        filetypes = { "rust" },
+        root_markers = { "Cargo.toml", ".git" },
+        settings = {
+            ["rust-analyzer"] = {
+                cargo = { allFeatures = true },
+                checkOnSave = { command = "clippy" },
+            },
+        },
+    },
+    kotlin_lsp = {
+        cmd = { "/opt/homebrew/opt/kotlin-lsp-262/kotlin-lsp.sh", "--stdio" },
+        filetypes = { "kotlin" },
+        root_markers = { "pom.xml", "settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts", ".git" },
+    },
     eslint = {
         cmd = { "vscode-eslint-language-server", "--stdio" },
-        root_dir = function(bufnr)
+        root_dir = function(bufnr, on_dir)
             local root = vim.fs.root(bufnr, {
                 'eslint.config.js',
                 '.eslintrc',
@@ -94,7 +119,7 @@ local servers = {
                 '.git',
             })
             if root and vim.uv.fs_stat(root .. '/node_modules/.bin/eslint') then
-                return root
+                on_dir(root)
             end
         end,
         filetypes = { 'javascript', 'javascriptreact', 'javascript.jsx', 'typescript', 'typescriptreact', 'typescript.tsx', 'htmlangular' },
@@ -142,6 +167,7 @@ for server_name, settings in pairs(servers) do
         lsp_settings = vim.tbl_deep_extend('force', {}, settings)
         lsp_settings.filetypes = nil
         lsp_settings.root_dir = nil
+        lsp_settings.root_markers = nil
         lsp_settings.cmd = nil
     end
     vim.lsp.config(server_name, {
@@ -150,6 +176,7 @@ for server_name, settings in pairs(servers) do
         settings = lsp_settings,
         filetypes = settings.filetypes,
         root_dir = settings.root_dir,
+        root_markers = settings.root_markers,
         cmd = settings.cmd,
     })
     vim.lsp.enable(server_name)

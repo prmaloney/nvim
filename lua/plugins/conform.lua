@@ -17,6 +17,7 @@ return {
             formatters_by_ft = {
                 rust = { "rustfmt", lsp_format = "fallback" },
                 java = { "google-java-format" },
+                kotlin = { "ktlint" },
                 go = { "gofmt" },
                 sclala = { "scalafmt" },
                 javascript = prettier_default,
@@ -27,6 +28,7 @@ return {
                 json = prettier_default,
                 yaml = prettier_default,
                 htmlangular = prettier_default,
+                svelte = prettier_default,
             },
             -- format_on_save = {
             --     lsp_format = "fallback",

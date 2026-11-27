@@ -8,7 +8,7 @@ return {
         fzf.register_ui_select()
         fzf_frecency.setup()
         vim.keymap.set('n', '<leader>ss', fzf.global)
-        vim.keymap.set('n', '<leader>sf', function() fzf_frecency.frecency({ cwd_only = true }) end)
+        vim.keymap.set('n', '<leader>sf', fzf.files)
         vim.keymap.set('n', '<leader>sg', fzf.live_grep)
         vim.keymap.set('n', '<leader><space>', fzf.buffers, { desc = '[ ] Find existing buffers' })
         vim.keymap.set('n', '<leader>/', fzf.blines, { desc = '[/] Fuzzily search in current buffer' })
